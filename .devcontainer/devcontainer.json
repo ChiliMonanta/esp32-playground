@@ -1,0 +1,33 @@
+{
+  "name": "ESP32 (PlatformIO)",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+
+  // Serial ports: bind-mount /dev and allow USB-serial char devices, so a board
+  // plugged in after the container started is still visible.
+  //   188 = ttyUSB* (CP210x, CH340, FTDI)   166 = ttyACM* (native USB, e.g. ESP32-S3/C3)
+  "mounts": [
+    "source=/dev,target=/dev,type=bind",
+    "source=esp32-platformio,target=/home/vscode/.platformio,type=volume"
+  ],
+  "runArgs": [
+    "--device-cgroup-rule=c 188:* rmw",
+    "--device-cgroup-rule=c 166:* rmw"
+  ],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "platformio.platformio-ide",
+        "ms-vscode.cpptools"
+      ],
+      "settings": {
+        // Use the pio installed in the image instead of letting the extension install its own.
+        "platformio-ide.useBuiltinPIOCore": false,
+        "platformio-ide.useBuiltinPython": false
+      }
+    }
+  },
+
+  "postCreateCommand": "pio --version"
+}
